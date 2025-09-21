@@ -1,0 +1,240 @@
+<!--
+Pack prêt à l'emploi : boutique statique de boissons (front-only) + accès par mot de passe (côté client) + panier + contact.
+Hébergeable gratuitement sur GitHub Pages / Netlify / Cloudflare Pages.
+
+Design : style moderne, couleurs fraîches (bleu turquoise / orange), typographie lisible, cartes élégantes, boutons arrondis, fond dégradé.
+-->
+
+<!-- login.html -->
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Accès privé - Boutique de boissons</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="centered-page gradient-bg">
+  <main class="card">
+    <h1>🔒 Accès réservé</h1>
+    <p>Entrez le mot de passe pour accéder à la boutique.</p>
+    <form id="login-form">
+      <label for="pw">Mot de passe</label>
+      <input id="pw" name="pw" type="password" autocomplete="current-password" required>
+      <button type="submit">Entrer</button>
+    </form>
+    <p class="note">(Démo : mot de passe par défaut = <code>monsecret</code>)</p>
+  </main>
+  <script src="assets/app.js" defer></script>
+</body>
+</html>
+
+
+<!-- index.html -->
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Boutique de boissons</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header gradient-bg">
+    <div class="container header-row">
+      <h1>🥤 Boutique de boissons</h1>
+      <div>
+        <button id="btn-cart" class="btn-accent">Panier (<span id="cart-count">0</span>)</button>
+        <a href="login.html" class="small-link">Se déconnecter</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="catalog" aria-labelledby="catalog-title">
+      <h2 id="catalog-title">Nos boissons fraîches</h2>
+      <div id="products" class="grid"></div>
+    </section>
+
+    <section id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">📞 Contactez le vendeur</h2>
+      <form id="contact-form" class="card">
+        <label for="c-name">Nom</label>
+        <input id="c-name" name="name" required>
+        <label for="c-phone">Téléphone</label>
+        <input id="c-phone" name="phone" placeholder="ex: +33 6 12 34 56 78">
+        <label for="c-msg">Message</label>
+        <textarea id="c-msg" name="message" rows="4"></textarea>
+        <button type="submit" class="btn-accent">Envoyer</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Cart modal -->
+  <div id="cart-modal" class="modal" aria-hidden="true">
+    <div class="modal-content card">
+      <button id="close-cart" class="close">✕</button>
+      <h3>🛒 Votre panier</h3>
+      <div id="cart-items"></div>
+      <p>Total : <strong id="cart-total">0.00 €</strong></p>
+      <button id="checkout" class="btn-accent">Commander (démo)</button>
+    </div>
+  </div>
+
+  <footer class="site-footer gradient-bg">
+    <div class="container">
+      <p>🍹 Boutique démo — Licence MIT</p>
+    </div>
+  </footer>
+
+  <script src="assets/app.js" defer></script>
+</body>
+</html>
+
+
+/* assets/style.css */
+:root{
+  --max-w:980px;
+  --accent:#ff6600;
+  --accent2:#00c2cb;
+  --bg:#fdfdfd;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{font-family:'Segoe UI',Roboto,Arial,sans-serif;margin:0;background:var(--bg);color:#111;line-height:1.5}
+.container{max-width:var(--max-w);margin:0 auto;padding:1rem}
+.header-row{display:flex;align-items:center;justify-content:space-between}
+.site-header,.site-footer{color:white;padding:1rem 0;text-align:center}
+button,.btn-accent{background:var(--accent);color:white;border:0;padding:0.6rem 1rem;border-radius:30px;cursor:pointer;font-weight:600;transition:0.3s}
+button:hover,.btn-accent:hover{background:var(--accent2)}
+.small-link{margin-left:0.5rem;color:white;text-decoration:none;font-size:0.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.5rem;margin-top:1rem}
+.card{background:white;padding:1.2rem;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,0.08)}
+.product{text-align:center}
+.product h3{margin:0 0 0.5rem}
+.price{font-weight:600;color:var(--accent)}
+.note{color:#666;font-size:0.9rem}
+.centered-page{display:flex;align-items:center;justify-content:center;height:100vh}
+.gradient-bg{background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.35)}
+.modal[aria-hidden="false"]{display:flex}
+.modal-content{max-width:500px;width:90%}
+.close{background:transparent;color:#666;border:0;font-size:1.3rem;float:right;cursor:pointer}
+input,textarea{width:100%;padding:0.5rem;border:1px solid #ddd;border-radius:8px;margin-bottom:0.8rem}
+input:focus,textarea:focus{outline:none;border-color:var(--accent2)}
+
+
+// assets/app.js
+(function(){
+  const SITE_PASSWORD = 'monsecret';
+  const PRODUCTS = [
+    {id:1,name:'Soda citron',price:1.5,desc:'Canette 33cl'},
+    {id:2,name:'Eau minérale',price:1.0,desc:'Bouteille 50cl'},
+    {id:3,name:"Jus d'orange",price:2.0,desc:'Brique 25cl'},
+    {id:4,name:'Boisson énergisante',price:2.5,desc:'Canette 33cl'}
+  ];
+
+  const path = location.pathname.split('/').pop() || 'index.html';
+  if(path === 'login.html'){
+    const form = document.getElementById('login-form');
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      const v = document.getElementById('pw').value;
+      if(v === SITE_PASSWORD){
+        localStorage.setItem('shop_access', '1');
+        location.href = 'index.html';
+      } else {
+        alert('Mot de passe incorrect');
+      }
+    });
+    return;
+  }
+
+  if(!localStorage.getItem('shop_access')){
+    location.href = 'login.html';
+    return;
+  }
+
+  const productsEl = document.getElementById('products');
+  const cartCountEl = document.getElementById('cart-count');
+  const cart = JSON.parse(localStorage.getItem('shop_cart')||'{}');
+
+  function updateCartCount(){
+    const qty = Object.values(cart).reduce((s,n)=>s+n,0);
+    cartCountEl.textContent = qty;
+  }
+  function saveCart(){ localStorage.setItem('shop_cart', JSON.stringify(cart)); updateCartCount(); }
+
+  function renderProducts(){
+    productsEl.innerHTML = '';
+    PRODUCTS.forEach(p=>{
+      const div = document.createElement('div'); div.className='product card';
+      div.innerHTML = `<h3>${p.name}</h3><p class="note">${p.desc}</p><p class="price">${p.price.toFixed(2)} €</p><button data-id="${p.id}" class="btn-accent">Ajouter</button>`;
+      productsEl.appendChild(div);
+    });
+  }
+
+  productsEl && renderProducts();
+
+  productsEl.addEventListener('click', function(e){
+    if(e.target.tagName === 'BUTTON'){
+      const id = e.target.dataset.id;
+      cart[id] = (cart[id]||0)+1; saveCart();
+      alert('Produit ajouté au panier');
+    }
+  });
+
+  updateCartCount();
+
+  const cartModal = document.getElementById('cart-modal');
+  const cartItems = document.getElementById('cart-items');
+  const cartTotal = document.getElementById('cart-total');
+  document.getElementById('btn-cart').addEventListener('click', function(){
+    renderCartItems(); cartModal.setAttribute('aria-hidden','false');
+  });
+  document.getElementById('close-cart').addEventListener('click', function(){ cartModal.setAttribute('aria-hidden','true'); });
+
+  function renderCartItems(){
+    cartItems.innerHTML = '';
+    let total = 0;
+    Object.keys(cart).forEach(id=>{
+      const qty = cart[id];
+      const p = PRODUCTS.find(x=>x.id==id);
+      if(!p) return;
+      total += p.price*qty;
+      const el = document.createElement('div'); el.className='card';
+      el.innerHTML = `<strong>${p.name}</strong> — ${qty} × ${p.price.toFixed(2)} € <button data-remove="${id}" class="btn-accent">–</button>`;
+      cartItems.appendChild(el);
+    });
+    cartTotal.textContent = total.toFixed(2) + ' €';
+  }
+
+  cartItems.addEventListener('click', function(e){
+    const id = e.target.dataset.remove;
+    if(id){
+      cart[id] = Math.max((cart[id]||0)-1,0);
+      if(cart[id]===0) delete cart[id];
+      saveCart(); renderCartItems();
+    }
+  });
+
+  document.getElementById('checkout').addEventListener('click', function(){
+    const lines = [];
+    Object.keys(cart).forEach(id=>{
+      const p = PRODUCTS.find(x=>x.id==id);
+      lines.push(`${p.name} x ${cart[id]}`);
+    });
+    const body = encodeURIComponent('Bonjour,%0A%0AJe souhaite commander :%0A' + lines.join('%0A') + '%0A%0AMerci.%0A');
+    location.href = `mailto:vendeur@example.com?subject=Commande&body=${body}`;
+  });
+
+  const contactForm = document.getElementById('contact-form');
+  contactForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    const name = document.getElementById('c-name').value;
+    const phone = document.getElementById('c-phone').value;
+    const msg = document.getElementById('c-msg').value;
+    const body = encodeURIComponent(`Nom: ${name}%0ATéléphone: ${phone}%0A%0A${msg}`);
+    location.href = `mailto:vendeur@example.com?subject=Contact%20depuis%20site&body=${body}`;
+  });
+})();
